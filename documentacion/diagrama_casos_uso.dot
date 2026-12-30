@@ -1,0 +1,31 @@
+digraph CinePass {
+  graph [rankdir=LR, bgcolor="white", pad=0.25, nodesep=0.3, ranksep=0.65, fontname="DejaVu Sans"];
+  node [fontname="DejaVu Sans", fontsize=12, color="#334155", fontcolor="#0f172a"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#475569", arrowsize=0.7];
+
+  gestor [shape=plaintext, label="«actor»\nGestor de cine"];
+  subgraph cluster_sistema {
+    label="CinePass"; fontsize=16; color="#64748b"; style=rounded;
+    node [shape=ellipse, style=filled, fillcolor="#f1f5f9", width=2.7];
+    peliculas [label="Gestionar películas"];
+    sesiones [label="Gestionar sesiones"];
+    consultar [label="Consultar catálogo\ny reservas"];
+    buscar [label="Buscar, filtrar\ny ordenar"];
+    reserva [label="Registrar reserva"];
+    cancelar [label="Modificar o\ncancelar reserva"];
+    estadisticas [label="Consultar estadísticas"];
+    disp [label="Consultar disponibilidad"];
+    importe [label="Calcular importe"];
+    {rank=same; peliculas; sesiones; consultar; buscar; reserva; cancelar; estadisticas}
+    {rank=same; disp; importe}
+    reserva -> disp [style=dashed, label="«include»", arrowhead=vee];
+    reserva -> importe [style=dashed, label="«include»", arrowhead=vee];
+  }
+  gestor -> peliculas [dir=none];
+  gestor -> sesiones [dir=none];
+  gestor -> consultar [dir=none];
+  gestor -> buscar [dir=none];
+  gestor -> reserva [dir=none];
+  gestor -> cancelar [dir=none];
+  gestor -> estadisticas [dir=none];
+}
