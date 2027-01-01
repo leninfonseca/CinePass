@@ -1,0 +1,52 @@
+digraph CinePassER {
+  graph [rankdir=LR, bgcolor="white", pad=.35, nodesep=.6, ranksep=.9, fontname="DejaVu Sans", label="CinePass · Modelo entidad-relación", fontsize=22, labelloc=t];
+  node [shape=plain,fontname="DejaVu Sans",fontsize=12];
+  edge [fontname="DejaVu Sans",fontsize=10,color="#334155",penwidth=1.5,dir=none];
+  peliculas [label=<
+  <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#CBD5E1">
+  <TR><TD COLSPAN="2" BGCOLOR="#1E293B"><FONT COLOR="white"><B>PELICULAS</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><B>PK</B> id</TD><TD ALIGN="LEFT">bigint</TD></TR>
+  <TR><TD ALIGN="LEFT">titulo (UQ*)</TD><TD ALIGN="LEFT">text NN</TD></TR>
+  <TR><TD ALIGN="LEFT">genero</TD><TD ALIGN="LEFT">text NN</TD></TR>
+  <TR><TD ALIGN="LEFT">duracion</TD><TD ALIGN="LEFT">integer NN CK</TD></TR>
+  <TR><TD ALIGN="LEFT">activa</TD><TD ALIGN="LEFT">boolean NN</TD></TR>
+  </TABLE>>];
+  sesiones [label=<
+  <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#CBD5E1">
+  <TR><TD COLSPAN="2" BGCOLOR="#1E293B"><FONT COLOR="white"><B>SESIONES</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><B>PK</B> id</TD><TD ALIGN="LEFT">bigint</TD></TR>
+  <TR><TD ALIGN="LEFT"><B>FK</B> pelicula_id</TD><TD ALIGN="LEFT">bigint NN</TD></TR>
+  <TR><TD ALIGN="LEFT">fecha_hora</TD><TD ALIGN="LEFT">timestamptz NN</TD></TR>
+  <TR><TD ALIGN="LEFT">sala</TD><TD ALIGN="LEFT">text NN</TD></TR>
+  <TR><TD ALIGN="LEFT">aforo</TD><TD ALIGN="LEFT">integer NN CK</TD></TR>
+  <TR><TD ALIGN="LEFT">precio</TD><TD ALIGN="LEFT">numeric(10,2) NN CK</TD></TR>
+  <TR><TD COLSPAN="2" ALIGN="LEFT" BGCOLOR="#F1F5F9">UQ (sala, fecha_hora)</TD></TR>
+  </TABLE>>];
+  reservas [label=<
+  <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#CBD5E1">
+  <TR><TD COLSPAN="2" BGCOLOR="#1E293B"><FONT COLOR="white"><B>RESERVAS</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><B>PK</B> id</TD><TD ALIGN="LEFT">bigint</TD></TR>
+  <TR><TD ALIGN="LEFT"><B>FK</B> sesion_id</TD><TD ALIGN="LEFT">bigint NN</TD></TR>
+  <TR><TD ALIGN="LEFT">referencia</TD><TD ALIGN="LEFT">text UQ generada</TD></TR>
+  <TR><TD ALIGN="LEFT">cliente</TD><TD ALIGN="LEFT">text NN</TD></TR>
+  <TR><TD ALIGN="LEFT">fecha_reserva</TD><TD ALIGN="LEFT">timestamptz NN</TD></TR>
+  <TR><TD COLSPAN="2" ALIGN="LEFT" BGCOLOR="#F1F5F9">UQ (id, sesion_id)</TD></TR>
+  </TABLE>>];
+  butacas [label=<
+  <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#CBD5E1">
+  <TR><TD COLSPAN="2" BGCOLOR="#1E293B"><FONT COLOR="white"><B>BUTACAS_RESERVADAS</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><B>PK, FK*</B> sesion_id</TD><TD ALIGN="LEFT">bigint NN</TD></TR>
+  <TR><TD ALIGN="LEFT"><B>PK</B> numero</TD><TD ALIGN="LEFT">integer NN CK</TD></TR>
+  <TR><TD ALIGN="LEFT"><B>FK*</B> reserva_id</TD><TD ALIGN="LEFT">bigint NN</TD></TR>
+  <TR><TD ALIGN="LEFT">importe_aplicado</TD><TD ALIGN="LEFT">numeric(10,2) NN CK</TD></TR>
+  <TR><TD COLSPAN="2" ALIGN="LEFT" BGCOLOR="#F1F5F9">PK (sesion_id, numero)</TD></TR>
+  <TR><TD COLSPAN="2" ALIGN="LEFT" BGCOLOR="#F1F5F9">FK* (reserva_id, sesion_id)</TD></TR>
+  </TABLE>>];
+  peliculas -> sesiones [taillabel="1",headlabel="0..N",label="programa"];
+  sesiones -> reservas [taillabel="1",headlabel="0..N",label="recibe"];
+  reservas -> butacas [taillabel="1",headlabel="1..N",label="contiene"];
+  seguridad [shape=note,style=filled,fillcolor="#F8FAFC",color="#CBD5E1",label="Seguridad (esquema privado)\ncinepass_privado.gestores.usuario_id\nPK y FK → auth.users.id\nRLS: solo gestores autorizados"];
+  leyenda [shape=note,style=filled,fillcolor="#F8FAFC",color="#CBD5E1",label="NN: NOT NULL · UQ: UNIQUE · CK: CHECK\nUQ* título normalizado con índice único\nFK* sesión coherente con la reserva\nLa PK impide duplicar butacas"];
+  {rank=same; peliculas; seguridad}
+  {rank=same; butacas; leyenda}
+}

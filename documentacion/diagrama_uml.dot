@@ -1,0 +1,31 @@
+digraph CinePassUML {
+  graph [rankdir=TB,bgcolor="white",pad=.35,nodesep=.55,ranksep=.65,fontname="DejaVu Sans",labelloc=t,label="CinePass · Diagrama UML de clases",fontsize=22];
+  node [shape=record,fontname="DejaVu Sans",fontsize=11,style=filled,fillcolor="#F8FAFC",color="#334155"];
+  edge [fontname="DejaVu Sans",fontsize=10,color="#334155"];
+  entidad [label="{«abstracta» Entidad|- _id: int?|+ id: int?\l+ idRequerido: int\l+ validar(): void\l+ toMap(): Map\<String, dynamic\>\l+ descripcion: String\l}"];
+  pelicula [label="{Pelicula|- _titulo: String\l- _genero: String\l- _duracion: int\l- _activa: bool\l|+ Pelicula(...)\l+ getters/setters\l+ fromMap(Map): Pelicula\l+ toMap(): Map\<String, dynamic\>\l+ validar(): void\l}"];
+  sesion [label="{Sesion|- _peliculaId: int\l- _fechaHora: DateTime\l- _sala: String\l- _aforo: int\l- _precioCentimos: int\l|+ Sesion(...)\l+ getters/setters\l+ fromMap(Map): Sesion\l+ toMap(): Map\<String, dynamic\>\l+ validar(): void\l}"];
+  reserva [label="{Reserva|- _sesionId: int\l- _cliente: String\l- _butacas: List\<int\>\l- _totalCentimos: int?\l- _referencia: String?\l- _fechaReserva: DateTime?\l|+ Reserva(...)\l+ cliente: String\l+ butacas: List\<int\>\l+ fromMap(Map): Reserva\l+ toMap(): Map\<String, dynamic\>\l+ validar(): void\l}"];
+  disponibilidad [label="{Disponibilidad|+ sesionId: int\l+ aforo: int\l+ precioCentimos: int\l- _ocupadas: Set\<int\>\l|+ libres: List\<int\>\l+ ocupadas: Set\<int\>\l+ calcularImporte(Iterable\<int\>): int\l}"];
+  repositorio [label="{«interfaz» Repositorio\<T\>|+ insertar(T): Future\<T\>\l+ listar(): Future\<List\<T\>\>\l+ buscarPorId(int): Future\<T\>\l+ actualizar(T): Future\<T\>\l+ eliminar(int): Future\<void\>\l}"];
+  tabla [label="{«abstracta» RepositorioTabla\<T\>|+ cliente: SupabaseClient\l+ tabla: String\l+ desdeMapa(Map): T\l}"];
+  pr [label="{PeliculaRepository|+ listar(...): Future\<List\<Pelicula\>\>\l}"];
+  sr [label="{SesionRepository|+ listar(...): Future\<List\<Sesion\>\>\l}"];
+  rr [label="{ReservaRepository|- _cliente: SupabaseClient\l|+ consultarDisponibilidad(int): Future\<Disponibilidad\>\l+ insertar(Reserva): Future\<Reserva\>\l+ actualizar(Reserva): Future\<Reserva\>\l+ eliminar(int): Future\<void\>\l}"];
+  servicio [label="{ReservaService|+ repositorio: ReservaRepository\l|+ consultarDisponibilidad(int): Future\<Disponibilidad\>\l+ calcularImporte(Disponibilidad, Iterable): int\l+ registrarReserva(Reserva): Future\<Reserva\>\l+ modificarReserva(Reserva): Future\<Reserva\>\l}"];
+  supabase [label="{SupabaseService|+ cliente: SupabaseClient\l|+ iniciarSesion(String, String): Future\<void\>\l+ cerrar(): Future\<void\>\l}"];
+  stats [label="{EstadisticasService|- _cliente: SupabaseClient\l|+ calcularEstadisticas(...): Future\<Estadisticas\>\l}"];
+  menu [label="{Menu|+ iniciar(): Future\<void\>\l}"];
+  entidad -> pelicula [dir=back,arrowtail=empty];
+  entidad -> sesion [dir=back,arrowtail=empty];
+  entidad -> reserva [dir=back,arrowtail=empty];
+  pelicula -> sesion [dir=none,taillabel="1",headlabel="0..*"];
+  sesion -> reserva [dir=none,taillabel="1",headlabel="0..*"];
+  repositorio -> tabla [dir=back,arrowtail=empty,style=dashed];
+  repositorio -> rr [dir=back,arrowtail=empty,style=dashed];
+  tabla -> pr [dir=back,arrowtail=empty]; tabla -> sr [dir=back,arrowtail=empty];
+  servicio -> rr [label="utiliza"];
+  servicio -> disponibilidad [style=dashed];
+  menu -> pr; menu -> sr; menu -> servicio; menu -> stats;
+  supabase -> menu [style=dashed,label="cliente"];
+}

@@ -2,16 +2,62 @@
 
 Práctica integradora de Desarrollo de Interfaces de 2.º DAM para la gestión de películas, sesiones de cine y reservas de butacas.
 
-## Arquitectura
+- **Figma:** [prototipo editable](https://www.figma.com/design/UhuiGlIZTFre4hHsyZmWA2), pendiente de validación visual y capturas finales.
+- **Dart puro:** aplicación de consola modular con modelos, repositorios, servicios, validación y menú persistente; no utiliza Flutter.
+- **Supabase:** PostgreSQL relacional, RLS, RPC transaccionales y estadísticas calculadas con datos persistidos.
 
-- Figma: diseño y prototipo navegable de la interfaz.
-- Dart: aplicación de consola y lógica de negocio.
-- Supabase: almacenamiento relacional en PostgreSQL.
+## Estructura
 
-## Análisis
+- `figma/`: enlace, especificación y carpeta de capturas.
+- `dart/`: aplicación, dependencias y pruebas unitarias.
+- `supabase/`: SQL de esquema, políticas, datos de prueba y consultas.
+- `documentacion/`: requisitos, diagramas, trazabilidad, pruebas y estado del proyecto.
 
-Los objetivos, requisitos, reglas de negocio y casos de uso se recogen en el directorio `documentacion/`. El sistema centraliza el catálogo de películas, la programación de sesiones y las reservas, con control de disponibilidad e importe.
+## Instalación en Supabase
 
-## Diseño UX/UI
+Usar un proyecto dedicado a CinePass, preferiblemente nuevo. En **SQL Editor**, ejecutar una sola vez, en este orden:
+1. `supabase/schema.sql`
+2. `supabase/policies.sql`
+3. `supabase/datos_prueba.sql`
 
-La especificación de Figma recoge las cinco pantallas, el sistema de diseño, las transiciones y los estados de interfaz, con una paleta contrastada para cumplir el objetivo WCAG AAA.
+La carga inicial crea 5 películas, 6 sesiones, 10 reservas y 22 butacas reservadas. Con esos datos iniciales: aforo total 216, ocupación 10,19 % y 185,00 € de ingresos. Es un conjunto ficticio de pruebas persistido en la base de datos; Dart consulta los datos vigentes.
+
+Desde Authentication → Users, crear un usuario de correo/contraseña para las pruebas. Copiar **su UUID** (no su contraseña) y autorizarlo como gestor desde SQL Editor:
+
+```sql
+insert into cinepass_privado.gestores(usuario_id)
+values ('UUID_REAL_DEL_USUARIO');
+```
+
+La clave publicable por sí sola no concede acceso a las tablas. No dar permisos a usuarios anónimos ni colocar una clave secret/service_role en Dart.
+
+## Ejecutar en Windows (PowerShell)
+
+Instalar el SDK estable de Dart (probado con 3.14.5) y verificar con `dart --version`. Abrir la carpeta raíz del repositorio:
+
+```powershell
+cd dart
+dart pub get
+$env:SUPABASE_URL = "https://TU_PROYECTO.supabase.co"
+$env:SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TU_CLAVE"
+dart run bin/main.dart
+```
+
+Introducir el email y contraseña del gestor al iniciar. Se leen de forma interactiva, sin guardarlos en el repositorio. Usa las credenciales de un usuario de pruebas, no las de la cuenta administradora de Supabase. Se pueden usar también las claves anon heredadas, no claves administrativas. La consola permite escribir `:volver` para cancelar una acción.
+
+## Validación
+
+```powershell
+cd dart
+dart analyze
+dart test
+```
+
+La carpeta `supabase/tests/` contiene pruebas SQL para una base **desechable** (roles de autenticación simulados); no ejecutar su bootstrap en el proyecto real. El plan de pruebas y los resultados de integración se documentarán en `documentacion/pruebas/`.
+
+## Referencias
+
+- [Instalación del paquete Supabase para Dart](https://supabase.com/docs/reference/dart/installing)
+- [Autenticación por contraseña](https://supabase.com/docs/reference/dart/auth-signinwithpassword)
+- [Funciones RPC](https://supabase.com/docs/reference/dart/rpc)
+- [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
