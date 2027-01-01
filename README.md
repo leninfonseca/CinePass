@@ -25,7 +25,7 @@ Usar un proyecto dedicado a CinePass, preferiblemente nuevo. En **SQL Editor**, 
 
 La carga inicial crea 5 películas, 6 sesiones, 10 reservas y 22 butacas reservadas. Con esos datos iniciales: aforo total 216, ocupación 10,19 % y 185,00 € de ingresos. Es un conjunto ficticio de pruebas persistido en la base de datos; Dart consulta los datos vigentes.
 
-Desde Authentication → Users, crear un usuario de correo/contraseña para las pruebas. Copiar **su UUID** (no su contraseña) y autorizarlo como gestor desde SQL Editor:
+El proyecto desplegado ya cuenta con un gestor confirmado y autorizado. Para una instalación nueva, desde Authentication → Users, crear un usuario de correo/contraseña para las pruebas. Copiar **su UUID** (no su contraseña) y autorizarlo como gestor desde SQL Editor:
 
 ```sql
 insert into cinepass_privado.gestores(usuario_id)
@@ -56,7 +56,7 @@ dart analyze
 dart test
 ```
 
-La carpeta `supabase/tests/` contiene pruebas SQL para una base **desechable** (roles de autenticación simulados); no ejecutar su bootstrap en el proyecto real. La excepción es `permisos_remotos.sql`, que verifica roles sin crear datos y revierte la transacción. Los resultados remotos, las limitaciones y el plan de pruebas se documentan en `documentacion/pruebas/`.
+La carpeta `supabase/tests/` contiene pruebas SQL para una base **desechable** (roles de autenticación simulados); no ejecutar su bootstrap en el proyecto real. Las excepciones son `permisos_remotos.sql`, que verifica roles sin crear datos, y `gestor_remoto.sql`, que prueba el dataset inicial con el contexto SQL de un gestor real (introducir UUID autorizado). Ambas revierten la transacción; la segunda puede consumir identificadores de secuencia. Los resultados remotos, las limitaciones y el plan de pruebas se documentan en `documentacion/pruebas/`.
 
 ## Referencias
 
