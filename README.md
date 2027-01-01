@@ -19,6 +19,9 @@ Usar un proyecto dedicado a CinePass, preferiblemente nuevo. En **SQL Editor**, 
 1. `supabase/schema.sql`
 2. `supabase/policies.sql`
 3. `supabase/datos_prueba.sql`
+4. `supabase/ajustes_despliegue.sql`
+
+**Estado:** estos scripts ya se han aplicado al proyecto CinePass desplegado en Supabase. No volver a ejecutar la carga inicial en ese proyecto; consultar `documentacion/pruebas/resultados_supabase.md`.
 
 La carga inicial crea 5 películas, 6 sesiones, 10 reservas y 22 butacas reservadas. Con esos datos iniciales: aforo total 216, ocupación 10,19 % y 185,00 € de ingresos. Es un conjunto ficticio de pruebas persistido en la base de datos; Dart consulta los datos vigentes.
 
@@ -53,7 +56,7 @@ dart analyze
 dart test
 ```
 
-La carpeta `supabase/tests/` contiene pruebas SQL para una base **desechable** (roles de autenticación simulados); no ejecutar su bootstrap en el proyecto real. El plan de pruebas y los resultados de integración se documentarán en `documentacion/pruebas/`.
+La carpeta `supabase/tests/` contiene pruebas SQL para una base **desechable** (roles de autenticación simulados); no ejecutar su bootstrap en el proyecto real. La excepción es `permisos_remotos.sql`, que verifica roles sin crear datos y revierte la transacción. Los resultados remotos, las limitaciones y el plan de pruebas se documentan en `documentacion/pruebas/`.
 
 ## Referencias
 
